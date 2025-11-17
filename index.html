@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3. Sınıf Çıkarma İşlemi Testi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Quicksand Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Quicksand'i ana font olarak ayarla */
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #2F4F4F; /* Koyu deniz yeşili/çamur rengi */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        /* Kart stilini görseldeki gibi yuvarlak ve gölgeli yap */
+        .quiz-card {
+            background-color: #F8F8FF; /* Açık beyaz */
+            max-width: 600px;
+            width: 100%;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border: 5px solid #D2B48C; /* Vurgu için kahverengi çerçeve */
+            position: relative; /* Uyarı mesajı için gereklidir */
+        }
+
+        /* Soru metni stili */
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 32px;
+            text-align: center;
+            line-height: 1.5;
+            padding: 16px;
+            background-color: #FAFAD2; /* Açık sarımsı arka plan */
+            border-radius: 12px;
+            border: 2px solid #D2B48C;
+        }
+
+        /* Seçenek butonu temel stili */
+        .option-button {
+            width: 100%;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: white;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+            border-bottom: none; /* Shadow olduğu için border'ı kaldırıyoruz */
+        }
+
+        /* Seçenek butonlarının varsayılan renkleri (görseldeki gibi) */
+        .option-button:nth-child(1) { background-color: #E35352; } /* Kırmızı */
+        .option-button:nth-child(2) { background-color: #559AD4; } /* Mavi */
+        .option-button:nth-child(3) { background-color: #6EB25B; } /* Yeşil */
+
+        /* Seçenek butonlarının hover/active/disabled durumları */
+        .option-button:hover:not(.disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            opacity: 0.9;
+        }
+
+        .option-button.disabled {
+            pointer-events: none;
+            cursor: default;
+        }
+
+        /* Doğru ve Yanlış Cevap Stilleri */
+        .option-button.correct {
+            background-color: #4CAF50; /* Koyu Yeşil */
+            box-shadow: 0 4px 0 #38763A;
+        }
+
+        .option-button.wrong {
+            background-color: #F44336; /* Koyu Kırmızı */
+            box-shadow: 0 4px 0 #A8332A;
+        }
+
+        /* Başlık ve Can/Soru Sayacı Stilleri */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .heart-icon {
+            color: #E35352; /* Kırmızı kalp */
+            font-size: 1.5rem;
+            margin: 0 2px;
+            transition: opacity 0.3s;
+        }
+
+        .score-text {
+            color: #333;
+            font-weight: 700;
+        }
+
+        /* Sonuç Ekranı Stili */
+        .results-container {
+            text-align: center;
+            padding: 30px;
+            border-radius: 15px;
+            background-color: #fff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .results-container h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .results-container p {
+            font-size: 1.25rem;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        .results-container button {
+            background-color: #559AD4;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            transition: background-color 0.3s;
+        }
+
+        .results-container button:hover {
+            background-color: #417DAD;
+        }
+
+        /* Uyarı Mesajı Stili */
+        #alert-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px 30px;
+            border-radius: 15px;
+            color: white;
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            z-index: 10;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            pointer-events: none;
+            min-width: 200px;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        #alert-message.visible {
+            opacity: 1;
+        }
+
+        .alert-correct { background-color: #4CAF50; } /* Yeşil */
+        .alert-wrong { background-color: #F44336; }  /* Kırmızı */
+        
+        /* Yıldız Stili */
+        .star-rating {
+            font-size: 3rem;
+            color: #FFD700; /* Altın Rengi */
+            margin-top: 15px;
+            margin-bottom: 15px;
+        }
+        .star-empty {
+            color: #ccc;
+        }
+
+
+        /* Animasyonlar */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="quiz-container" class="quiz-card">
+        <!-- İçerik JavaScript ile yüklenecektir -->
+        <div id="loading" class="text-center p-8 text-gray-700 font-bold">Test Yükleniyor...</div>
+    </div>
+
+    <!-- Uyarı Mesajı Kutusu -->
+    <div id="alert-message" class="hidden"></div>
+
+    <script>
+        // Verilen problem listesi
+        const allProblems = [
+            { q: "Ayşe’nin 345 tane kalemi vardı. 128 tanesini arkadaşlarına hediye etti. Geriye kaç kalemi kaldı?", correct: 345 - 128 }, // 217
+            { q: "Bir çiftlikte 512 tavuk vardı. 237 tanesi satıldı. Çiftlikte kaç tavuk kaldı?", correct: 512 - 237 }, // 275
+            { q: "Bir kütüphanede 684 kitap vardı. 159 tanesi başka bir kütüphaneye gönderildi. Kütüphanede kaç kitap kaldı?", correct: 684 - 159 }, // 525
+            { q: "Bir mağazada 720 tişört vardı. 385 tanesi satıldı. Mağazada kaç tişört kaldı?", correct: 720 - 385 }, // 335
+            { q: "Bir okulda 456 öğrenci vardı. 123’ü başka okula nakil oldu. Okulda kaç öğrenci kaldı?", correct: 456 - 123 }, // 333
+            { q: "Bir çiftçi 800 kilo buğday hasat etti. 275 kilosunu sattı. Geriye kaç kilo buğday kaldı?", correct: 800 - 275 }, // 525
+            { q: "Bir markette 950 litre süt vardı. 438 litresi satıldı. Markette kaç litre süt kaldı?", correct: 950 - 438 }, // 512
+            { q: "Bir fabrikada 678 kutu çikolata üretildi. 289 kutusu satıldı. Kaç kutu çikolata kaldı?", correct: 678 - 289 }, // 389
+            { q: "Bir manavda 432 elma vardı. 198 tanesi satıldı. Kaç elma kaldı?", correct: 432 - 198 }, // 234
+            { q: "Bir kütüphanede 789 kitap vardı. 356’sı ödünç verildi. Kütüphanede kaç kitap kaldı?", correct: 789 - 356 }, // 433
+            { q: "Bir çiftlikte 600 yumurta vardı. 245 tanesi kırıldı. Kaç yumurta sağlam kaldı?", correct: 600 - 245 }, // 355
+            { q: "Bir sınıfta 312 kalem vardı. 129 tanesi kayboldu. Kaç kalem kaldı?", correct: 312 - 129 }, // 183
+            { q: "Bir depoda 700 koli vardı. 358’i başka depoya gönderildi. Depoda kaç koli kaldı?", correct: 700 - 358 }, // 342
+            { q: "Bir çiftçi 645 kilo patates topladı. 278 kilosunu sattı. Geriye kaç kilo kaldı?", correct: 645 - 278 }, // 367
+        ];
+
+        // Testin ayarları
+        const totalQuestions = 12;
+        const totalLives = 4;
+        const optionCount = 3;
+
+        // Oyun Durumu
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let lives = totalLives;
+        let score = 0;
+
+        const quizContainer = document.getElementById('quiz-container');
+        const alertMessage = document.getElementById('alert-message');
+
+        // Rastgele sayı üretme fonksiyonu
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        /**
+         * Rastgele benzersiz ve doğru cevaba yakın yanlış cevaplar (yanıltıcılar) üreten fonksiyon.
+         * Fark aralığı +/- 5 ile 20 olarak ayarlandı.
+         */
+        function generateDistractors(correctAnswer, count) {
+            const distractors = new Set();
+            while (distractors.size < count) {
+                // Doğru cevaptan +/- 5 ile 20 arasında rastgele bir fark
+                let diff = getRandomInt(5, 20); 
+                if (Math.random() < 0.5) diff *= -1;
+
+                let distractor = correctAnswer + diff;
+
+                // 3 basamaklı ve negatif olmayan bir sayı olduğundan emin ol
+                if (distractor >= 100 && distractor <= 999 && distractor !== correctAnswer) {
+                    distractors.add(distractor);
+                }
+            }
+            return Array.from(distractors);
+        }
+
+        // Soruları seçip test yapısını oluşturan fonksiyon
+        function setupQuiz() {
+            // Soruları karıştır ve ilk 12'yi seç
+            currentQuestions = allProblems
+                .sort(() => 0.5 - Math.random())
+                .slice(0, totalQuestions);
+
+            // Her soru için seçenekleri oluştur
+            currentQuestions.forEach(q => {
+                const distractors = generateDistractors(q.correct, optionCount - 1);
+                q.options = [q.correct, ...distractors].sort(() => 0.5 - Math.random());
+            });
+
+            // Oyunu başlat
+            currentQuestionIndex = 0;
+            lives = totalLives;
+            score = 0;
+            renderQuestion();
+        }
+
+        // Kalp ikonlarını gösteren fonksiyon
+        function renderLives() {
+            let heartsHtml = '';
+            for (let i = 0; i < totalLives; i++) {
+                // Kalpler azalırken opaklık düşürülüyor
+                const opacity = i < lives ? '1' : '0.3';
+                heartsHtml += `<span class="heart-icon" style="opacity: ${opacity};">❤</span>`;
+            }
+            return heartsHtml;
+        }
+
+        // Uyarı mesajını gösteren fonksiyon
+        function showAlert(isCorrect) {
+            alertMessage.textContent = isCorrect ? 'DOĞRU!' : 'YANLIŞ!';
+            alertMessage.className = `visible ${isCorrect ? 'alert-correct' : 'alert-wrong'}`;
+            alertMessage.classList.remove('hidden');
+
+            setTimeout(() => {
+                alertMessage.classList.add('hidden');
+                alertMessage.classList.remove('visible', 'alert-correct', 'alert-wrong');
+            }, 1000); // 1 saniye sonra kaybolur
+        }
+
+
+        // Mevcut soruyu ekrana çizen fonksiyon
+        function renderQuestion() {
+            if (lives <= 0) {
+                renderResults('Kaybettin!');
+                return;
+            }
+            if (currentQuestionIndex >= totalQuestions) {
+                renderResults('Tebrikler!');
+                return;
+            }
+
+            const q = currentQuestions[currentQuestionIndex];
+            const questionNumber = currentQuestionIndex + 1;
+
+            const quizHtml = `
+                <div class="header">
+                    <div id="lives-display" class="flex items-center space-x-1">
+                        ${renderLives()}
+                    </div>
+                    <div class="score-text">
+                        Soru ${questionNumber}/${totalQuestions}
+                    </div>
+                </div>
+
+                <div id="question-area" class="fade-in">
+                    <p class="question-text">${q.q}</p>
+                    <div id="options-container" class="grid grid-cols-1 gap-3">
+                        ${q.options.map((opt, index) => `
+                            <button
+                                class="option-button"
+                                data-answer="${opt}"
+                                onclick="checkAnswer(this, ${q.correct})"
+                            >
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            quizContainer.innerHTML = quizHtml;
+        }
+
+        // Kullanıcının cevabını kontrol eden fonksiyon
+        window.checkAnswer = function(selectedButton, correctAnswer) {
+            const isCorrect = parseInt(selectedButton.dataset.answer) === correctAnswer;
+            const optionsContainer = document.getElementById('options-container');
+
+            // Tüm butonları devre dışı bırak
+            Array.from(optionsContainer.children).forEach(button => {
+                button.classList.add('disabled');
+            });
+
+            // Seçilen butonun stilini güncelle
+            if (isCorrect) {
+                selectedButton.classList.add('correct');
+                score++;
+                showAlert(true);
+            } else {
+                selectedButton.classList.add('wrong');
+                lives--;
+                // Canları güncelle
+                document.getElementById('lives-display').innerHTML = renderLives();
+                // Doğru cevabı işaretle
+                Array.from(optionsContainer.children).forEach(button => {
+                    if (parseInt(button.dataset.answer) === correctAnswer) {
+                        button.classList.add('correct');
+                    }
+                });
+                showAlert(false);
+            }
+
+            // Otomatik geçiş
+            setTimeout(() => {
+                currentQuestionIndex++;
+                renderQuestion();
+            }, 1500); // 1.5 saniye sonra geç
+        }
+
+        // Skorunuza göre yıldızları (star rating) hesaplayan ve gösteren fonksiyon
+        function renderStars(finalScore) {
+            let starCount = 0;
+            let message = "Daha çok çalışmalısın!";
+
+            if (finalScore >= 10) { // 10-12 arası
+                starCount = 3;
+                message = "Mükemmel! Üç Basamaklı Çıkarma İşleminde Harikasın!";
+            } else if (finalScore >= 7) { // 7-9 arası
+                starCount = 2;
+                message = "İyi İş Çıkardın! Biraz daha pratik yapmalısın.";
+            } else { // 0-6 arası
+                starCount = 1;
+                message = "Temelleri tekrar gözden geçirmelisin.";
+            }
+
+            let starsHtml = '';
+            for (let i = 0; i < 3; i++) {
+                const starClass = i < starCount ? '' : 'star-empty';
+                // Unicode yıldız karakteri (★) kullanıldı
+                starsHtml += `<span class="star-rating ${starClass}">★</span>`;
+            }
+
+            return { starsHtml, message };
+        }
+
+        // Sonuç ekranını gösteren fonksiyon
+        function renderResults(message) {
+            const { starsHtml, message: feedbackMessage } = renderStars(score);
+
+            const resultHtml = `
+                <div class="results-container fade-in">
+                    <h2>${message}</h2>
+                    <div class="star-rating-container flex justify-center space-x-1">
+                        ${starsHtml}
+                    </div>
+                    <p class="font-bold text-lg">${feedbackMessage}</p>
+                    <p>Skorunuz: ${score} / ${totalQuestions}</p>
+                    <button onclick="setupQuiz()">Yeniden Başla</button>
+                </div>
+            `;
+            quizContainer.innerHTML = resultHtml;
+        }
+
+        // Sayfa yüklendiğinde testi başlat
+        document.addEventListener('DOMContentLoaded', () => {
+            setupQuiz();
+        });
+
+    </script>
+</body>
+</html>
